@@ -1,36 +1,67 @@
-# Spotify Top 50 Songs - Dataset
+# 📈 ChartSpike Analytics: South Korea Top 50
 
-This repository contains the code to extract and collect the data from several countries playlist's Top 50 Songs from Spotify
+> End-to-end data analytics pipeline and interactive Streamlit dashboard decoding fan-driven comeback momentum and chart re-entries in the South Korean Spotify Top 50 ecosystem using a custom fandom intensity proxy index.
 
-## Links
-- [Kaggle - Dataset](https://www.kaggle.com/datasets/anxods/spotify-top-50-playlist-songs-anxods)
+---
 
-- [Bump chart visualization made in Tableau - Top 15 Songs Worldwide (last month)](https://public.tableau.com/app/profile/anxo.d.az.sande/viz/Top15SongsWorldwidelastmonth/Top15songs)
+## 🌟 Project Overview
+Music streaming consumption in South Korea defies standard linear models. Unlike Western markets where track popularity typically experiences exponential organic decay post-release, the South Korean digital ecosystem is heavily governed by organized fandom mobilization, strategic chart re-entries, and structured digital campaign spikes. 
 
-## How?
+**ChartSpike Analytics** bridges this analytical gap by establishing an empirical data processing pipeline and a proprietary scoring framework to quantify fandom intensity strictly through observable positional chart mechanics.
 
-> The ***esd.extract_data*** function retrieves songs from a Spotify playlist using the Spotify API. It checks if the playlist has already been processed for the current day and, if not, extracts song information such as name, artist, popularity, duration, and more. The function then stores this data in a CSV file, appending it.
+---
 
-This function is called several times in the script stored in *src/main.py*, one per each country in the following list: United States 🇺🇸, Spain 🇪🇸, United Kingdom 🇬🇧, Italy 🇮🇹, France 🇫🇷, Mexico 🇲🇽, Argentina 🇦🇷, Japan 🇯🇵, South Korea 🇰🇷.
+## 🧮 Mathematical Formulation: Fandom Intensity Proxy Index
+To quantify fan engagement without relying on subjective social media metrics, we engineered a weighted multi-variable linear proxy combining three normalized indicators:
 
-## What?
+$$F_i = w_1(RF_i) + w_2(SS_i) + w_3(RS_i)$$
 
-- date (Date): when the data is collected (yyyy-mm-dd format)
-- position (Integer): the position in the Spotify playlist (1 through 50)
-- song (String): name of the song
-- artist (String): name of the artist(s) of the song. If several, they will be separated with a &
-- popularity (Integer): metric given by Spotify's API to rate how popular a song actually is
-- duration_ms (Integer): duration of the song in milliseconds
-- album_type (String): single/album...
-- total_tracks (Integer): number of tracks in the record
-- release_date (Date): when was the song released
-- is_explicit (Boolean): True/False
-- album_cover_url (String): URL containing the image of the album cover of the song
+*   **$RF_i$ (Re-entry Frequency Score - 40%):** Measures how many distinct times track $i$ successfully re-entered the Top 50 after dropping out.
+*   **$SS_i$ (Spike Sharpness Score - 30%):** Captures the maximum positional velocity achieved during a chart return ($\Delta \text{Rank} / \Delta \text{Time}$).
+*   **$RS_i$ (Rank Recovery Speed - 30%):** Evaluates how rapidly a returning track climbs back into peak standing versus lingering in lower tiers.
 
-## When?
+---
 
-The script is set to start executing daily at around 09:15 UTC (11:15 CEST) through an scheduled workflow via Github Workflows, although there may be some delay ([read this for reference](https://www.rockyourcode.com/til-github-actions-on-cron-job-might-be-late/)). 
+## 🛠️ Pipeline Architecture & Data Flow
+The backend logic is organized into a modular Python pipeline (`src/`):
 
-## Why?
+1. **Validation & Cleaning (`data_validation.py`):** Ingests raw Spotify logs across 555 chart dates, cleans null fields, and standardizes metadata.
+2. **Re-entry Engine (`reentry_analysis.py`):** Tracks gaps (`date_diff > 1`) to isolate structural chart exits and register exact return milestones.
+3. **Momentum & Persistence (`comeback_momentum.py`, `chart_persistence.py`):** Computes post-comeback retention windows and consecutive streak durability.
+4. **Master Aggregation (`final_analysis.py`):** Merges intermediate indicators into a unified master dataset (`south_korea_final_analytics.csv`).
 
-Why not
+---
+
+## 🖥️ Interactive Dashboard Features (`dashboard/app.py`)
+Built using **Streamlit** and **Plotly**, the web interface provides:
+*   **Theme-Adaptive UI:** Seamlessly supports both light and dark native modes.
+*   **Advanced Control Panel:** Includes real-time keyword search, minimum re-entry threshold sliders, release format filters, and artist spotlight selectors.
+*   **Segmented Analytics Tabs:**
+    *   *The Fandom Matrix:* Leaderboard ranked by proxy intensity scores and market behavior segmentation.
+    *   *Momentum Dynamics:* Scatter visualizations analyzing frequency vs. impact and post-comeback retention.
+    *   *Content Strategy:* Performance analysis across album types, explicit tags, track counts, and song durations.
+*   **Data Export:** Instant download of filtered analytics datasets straight from the sidebar.
+
+---
+
+## 📁 Repository Directory Structure
+```text
+chartspike-analytics/
+│
+├── data/
+│   ├── south_korea_top50_clean.csv
+│   └── south_korea_final_analytics.csv
+│
+├── dashboard/
+│   └── app.py
+│
+├── src/
+│   ├── data_validation.py
+│   ├── reentry_analysis.py
+│   ├── comeback_momentum.py
+│   ├── chart_persistence.py
+│   ├── fandom_analysis.py
+│   └── final_analysis.py
+│
+├── RESEARCH_PAPER.md
+└── README.md
