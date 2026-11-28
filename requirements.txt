@@ -1,3 +1,5 @@
 ﻿streamlit
 pandas
 plotly
+statsmodels
+protobuf>=5.29.0,<6.0.0
